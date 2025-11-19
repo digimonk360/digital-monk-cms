@@ -1,0 +1,130 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id        String   @id @default(cuid())
+  email     String   @unique
+  password  String
+  name      String?
+  role      String   @default("admin")
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@map("users")
+}
+
+model Category {
+  id          String   @id @default(cuid())
+  name        String
+  slug        String   @unique
+  description String?
+  color       String?
+  postCount   Int      @default(0)
+  metaTitle   String?
+  metaDescription String?
+  keywords    String[]
+
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  // Relation to BlogPost
+  blogPosts   BlogPost[]
+
+  @@map("categories")
+}
+
+model BlogPost {
+  id             String   @id @default(cuid())
+  slug           String   @unique
+  title          String
+  excerpt        String
+  content        String
+  categoryId     String   // New field to reference Category
+  category       Category @relation(fields: [categoryId], references: [id])
+  tags           String[]
+  imageUrl       String?
+  readingTime    Int
+  metaTitle      String?
+  metaDescription String?
+  keywords       String[]
+  featured       Boolean  @default(false)
+  status         String   @default("draft") // draft, published
+  publishedAt    DateTime?
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
+
+  @@map("blog_posts")
+  @@index([slug])
+  @@index([status])
+  @@index([categoryId]) // Changed from category to categoryId
+  @@index([featured])
+}
+
+model Service {
+  id              String   @id @default(cuid())
+  slug            String   @unique
+  title           String
+  shortDescription String
+  description     String
+  icon            String?
+  imageUrl        String?
+  features        String[]
+  pricingBasic    Json?
+  pricingStandard Json?
+  pricingPremium  Json?
+  featured        Boolean  @default(false)
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
+
+  @@map("services")
+  @@index([slug])
+  @@index([featured])
+}
+
+model TeamMember {
+  id          String   @id @default(cuid())
+  slug        String   @unique
+  name        String
+  position    String
+  bio         String
+  imageUrl    String?
+  expertise   String[]
+  experience  String?
+  education   String?
+  linkedin    String?
+  email       String?
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  @@map("team_members")
+  @@index([slug])
+}
+
+model PortfolioItem {
+  id           String   @id @default(cuid())
+  slug         String   @unique
+  title        String
+  client       String
+  category     String
+  description  String
+  imageUrl     String?
+  results      Json[]
+  technologies String[]
+  duration     String?
+  url          String?
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+
+  @@map("portfolio_items")
+  @@index([slug])
+  @@index([category])
+}
